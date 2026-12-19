@@ -1,4 +1,4 @@
-const base = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
+const base = new URL("./py/", self.location.href).href;
 let runtime,
   ready = false;
 onmessage = async ({ data }) => {
@@ -14,11 +14,16 @@ onmessage = async ({ data }) => {
       },
     });
     if (!ready && data.includes("fastapi")) {
-      await runtime.loadPackage(["micropip", "ssl"]);
-      await runtime.runPythonAsync(`import micropip
-await micropip.install(["typing_extensions","anyio==3.7.1","starlette==0.27.0"])
-await micropip.install(["pydantic==1.10.21","fastapi==0.103.2"], deps=False)
-`);
+      await runtime.loadPackage([
+        "ssl",
+        "typing-extensions",
+        "idna",
+        "sniffio",
+        base + "anyio-3.7.1-py3-none-any.whl",
+        base + "starlette-0.27.0-py3-none-any.whl",
+        base + "pydantic-1.10.21-py3-none-any.whl",
+        base + "fastapi-0.103.2-py3-none-any.whl",
+      ]);
       ready = true;
       output = "";
     }
